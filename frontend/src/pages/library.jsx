@@ -45,7 +45,8 @@ function Library() {
 
   let filters = [
     { key: 'all', label: 'All' },
-    { key: 'knowledge', label: 'News' },
+    { key: 'knowledge', label: 'Knowledge' },
+    { key: 'news', label: 'News' },
     { key: 'service', label: 'Service' },
     { key: 'system', label: 'System' },
     { key: 'network', label: 'Network' },
@@ -54,7 +55,7 @@ function Library() {
   ]
 
   return (
-    <section className="min-h-screen py-16 px-4 sm:px-6 md:px-10 lg:px-24 bg-gray-50 dark:bg-slate-950">
+    <section className="min-h-screen py-16 px-4 sm:px-6 md:px-10 lg:px-24 bg-[#eef2f7] dark:bg-slate-950">
       <div className="max-w-6xl mx-auto">
         <h1 className="text-3xl font-bold mb-2 text-slate-900 dark:text-slate-100">My Library</h1>
         <p className="text-slate-600 dark:text-slate-400 mb-6">All content you saved</p>

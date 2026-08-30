@@ -111,7 +111,7 @@ function LoginForm() {
         </motion.h2>
 
         <p className="text-center text-gray-400 mb-8 text-sm">
-          Sign in to your Avere account
+          Sign in to your Bislator account
         </p>
 
         <form className="space-y-5" onSubmit={createAcc} noValidate>

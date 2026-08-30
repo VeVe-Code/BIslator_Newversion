@@ -7,6 +7,7 @@ import assetUrl from '../helper/assetUrl'
 import SaveButton from '../components/SaveButton'
 import SEO from '../components/SEO'
 import RichTextContent from '../components/RichTextContent'
+import { catalogDateValue, formatCatalogDate } from '../helper/displayDate.js'
 
 function KnowledgeDetail() {
   let { id } = useParams()
@@ -31,7 +32,7 @@ function KnowledgeDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-[#eef2f7] dark:bg-slate-950">
         <div className="w-9 h-9 border-[3px] border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -39,20 +40,20 @@ function KnowledgeDetail() {
 
   if (!data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-[#eef2f7] dark:bg-slate-950">
         <p className="text-slate-500 dark:text-slate-400 text-sm">Not found</p>
       </div>
     )
   }
 
   return (
-    <article className="min-h-screen relative bg-white dark:bg-slate-950">
+    <article className="min-h-screen relative bg-[#eef2f7] dark:bg-slate-950">
       <SEO
-        title={`${data.title || 'News'} - Avere`}
-        description={data.description || 'Avere news article'}
+        title={`${data.title || 'Knowledge'} - Bislator`}
+        description={data.description || 'Bislator knowledge article'}
       />
 
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#eff6ff_0%,_#f8fafc_50%,_#f1f5f9_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#0f172a_0%,_#020617_50%,_#020617_100%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#e4ecf6_0%,_#eef2f7_50%,_#e8eef5_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#0f172a_0%,_#020617_50%,_#020617_100%)]" />
 
       <div className="relative z-10 pb-16 sm:pb-20 pt-6 sm:pt-10">
         {data.photo && (
@@ -63,7 +64,7 @@ function KnowledgeDetail() {
             className="w-full mb-6 sm:mb-8"
           >
             <div className="mx-auto max-w-5xl px-3 sm:px-6">
-              <div className="overflow-hidden rounded-xl sm:rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 ring-1 ring-slate-200/70 dark:ring-slate-700 shadow-[0_20px_50px_-28px_rgba(15,23,42,0.35)]">
+              <div className="overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-700">
                 <img
                   src={assetUrl(data.photo)}
                   alt={data.title}
@@ -79,7 +80,7 @@ function KnowledgeDetail() {
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.05 }}
-            className="rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm shadow-[0_24px_60px_-28px_rgba(15,23,42,0.35)] overflow-hidden"
+            className="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-950 overflow-hidden shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]"
           >
             <div className="px-5 sm:px-8 md:px-10 pt-6 sm:pt-8 pb-10 space-y-8 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -88,15 +89,15 @@ function KnowledgeDetail() {
                   className="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  Back to News
+                  Back to Knowledge
                 </Link>
                 <SaveButton type="knowledge" id={id} />
               </div>
 
               <header className="space-y-4 min-w-0 border-b border-slate-100 dark:border-slate-800 pb-8">
-                {data.createdAt && (
+                {catalogDateValue(data) && (
                   <time className="text-xs font-medium tracking-wide uppercase text-blue-700 dark:text-blue-400">
-                    {new Date(data.createdAt).toLocaleDateString(undefined, {
+                    {formatCatalogDate(data, {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',

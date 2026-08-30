@@ -5,7 +5,7 @@ import { QUICK_PROMPTS, matchFaq, wantsHuman, isGreeting, GREETING_REPLY, relate
 import { openCrispLiveChat } from '../helpers/crisp'
 
 const WELCOME =
-  'Hi there — thanks for stopping by. I’m here to help with simple questions about Avere, our services, and how to reach us. If I’m not sure, I can connect you to a real teammate.'
+  'Hi there — thanks for stopping by. I’m here to help with simple questions about Bislator, our services, and how to reach us. If I’m not sure, I can connect you to a real teammate.'
 
 function botReply(text) {
   if (wantsHuman(text)) {
@@ -99,11 +99,11 @@ export default function FaqChatBot() {
         <div
           className="pointer-events-auto w-[min(100vw-1.5rem,22rem)] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/20 flex flex-col max-h-[min(70vh,32rem)]"
           role="dialog"
-          aria-label="Avere assistant"
+          aria-label="Bislator assistant"
         >
           <div className="flex items-center justify-between gap-3 px-4 py-3 bg-slate-950 text-white">
             <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">Avere Assistant</p>
+              <p className="text-sm font-semibold truncate">Bislator Assistant</p>
               <p className="text-[11px] text-slate-400">FAQ · live handoff available</p>
             </div>
             <button
@@ -182,7 +182,7 @@ export default function FaqChatBot() {
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about Avere…"
+                placeholder="Ask about Bislator…"
                 className="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-blue-500"
               />
               <button

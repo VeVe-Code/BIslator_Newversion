@@ -5,6 +5,7 @@ import { ToastContainer, toast, Bounce } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "../helper/axios";
 import SEO from "../components/SEO";
+import { toTelHref, useContactInfo } from "../contexts/ContactInfoContext";
 
 function FieldMsg({ message }) {
   if (!message) return null;
@@ -17,12 +18,14 @@ function FieldMsg({ message }) {
 }
 
 function ContactUs() {
+  const { info } = useContactInfo();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phno, setPhno] = useState("");
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const telHref = toTelHref(info.phone);
 
   const clearField = (key) =>
     setErrors((prev) => {
@@ -101,10 +104,10 @@ function ContactUs() {
   const hasErrors = Object.keys(errors).length > 0;
 
   return (
-    <section className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-slate-950 dark:to-slate-900 py-24 px-6">
+    <section className="min-h-screen bg-[#eef2f7] dark:bg-slate-950 py-24 px-6">
       <div className="max-w-6xl mx-auto">
         <SEO
-        title="Contact us Page - Avere"
+        title="Contact us Page - Bislator"
         description="contact page"
       />
 
@@ -113,9 +116,9 @@ function ContactUs() {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-left mb-14"
         >
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-slate-100 mb-4">
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 mb-4">
             Contact Us
           </h1>
           <p className="text-gray-600 dark:text-slate-400 max-w-2xl mx-auto">
@@ -131,33 +134,56 @@ function ContactUs() {
             initial={{ opacity: 0, x: -60 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
-            className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl border border-transparent dark:border-slate-800"
+            className="relative overflow-hidden bg-white dark:bg-slate-950 rounded-2xl p-8 sm:p-10 border border-slate-200/90 dark:border-white/10 shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]"
           >
             <h2 className="text-2xl font-semibold mb-8 text-gray-800 dark:text-slate-100">
               Get in touch
             </h2>
 
             <div className="space-y-6">
-              <div className="flex items-center gap-4">
-                <Mail className="text-blue-600" />
-                <span className="text-gray-700 dark:text-slate-300">Email:  info@avere.example.com</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <Phone className="text-blue-600" />
-                <span className="text-gray-700 dark:text-slate-300">Tel: +66 21245263</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <MapPin className="text-blue-600" />
-                <span className="text-gray-700 dark:text-slate-300">
-2823/3 Charoen Krung Road, Bang Kho Laem,
-Bang Kho Laem, Bangkok 10120
-</span>
-              </div>
+              {info.email && (
+                <div className="flex items-center gap-4">
+                  <Mail className="text-blue-600 shrink-0" />
+                  <a
+                    href={`mailto:${info.email}`}
+                    className="text-gray-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400"
+                  >
+                    Email: {info.email}
+                  </a>
+                </div>
+              )}
+              {info.phone && (
+                <div className="flex items-center gap-4">
+                  <Phone className="text-blue-600 shrink-0" />
+                  {telHref ? (
+                    <a
+                      href={telHref}
+                      className="text-gray-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400"
+                    >
+                      Tel: {info.phone}
+                    </a>
+                  ) : (
+                    <span className="text-gray-700 dark:text-slate-300">
+                      Tel: {info.phone}
+                    </span>
+                  )}
+                </div>
+              )}
+              {info.address && (
+                <div className="flex items-start gap-4">
+                  <MapPin className="text-blue-600 shrink-0 mt-0.5" />
+                  <span className="text-gray-700 dark:text-slate-300 whitespace-pre-line">
+                    {info.address}
+                  </span>
+                </div>
+              )}
             </div>
 
-            <p className="mt-10 text-sm text-gray-500 dark:text-slate-400">
-              We reply within 24 hours.
-            </p>
+            {info.note && (
+              <p className="mt-10 text-sm text-gray-500 dark:text-slate-400">
+                {info.note}
+              </p>
+            )}
           </motion.div>
 
           {/* Right Form */}
@@ -165,7 +191,7 @@ Bang Kho Laem, Bangkok 10120
             initial={{ opacity: 0, x: 60 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-xl border border-transparent dark:border-slate-800"
+            className="relative overflow-hidden bg-white dark:bg-slate-950 rounded-2xl p-8 sm:p-10 border border-slate-200/90 dark:border-white/10 shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]"
           >
             <form className="space-y-6" onSubmit={postdata} noValidate>
               {hasErrors && (

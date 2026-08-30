@@ -28,7 +28,7 @@ function PositionDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center">
+      <div className="min-h-screen bg-[#eef2f7] dark:bg-slate-950 flex items-center justify-center">
         <div className="w-9 h-9 border-[3px] border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -36,8 +36,8 @@ function PositionDetail() {
 
   if (!position) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center">
-        <p className="text-slate-300 text-sm">Position not found</p>
+      <div className="min-h-screen bg-[#eef2f7] dark:bg-slate-950 flex items-center justify-center">
+        <p className="text-slate-600 dark:text-slate-400 text-sm">Position not found</p>
       </div>
     )
   }
@@ -59,7 +59,7 @@ function PositionDetail() {
     // 🔥 AUTO TITLE
     if (index === 0) {
       return (
-        <h1 key={index} className="text-2xl md:text-3xl font-bold text-white">
+        <h1 key={index} className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
           {text}
         </h1>
       )
@@ -68,7 +68,7 @@ function PositionDetail() {
     // H1
     if (text.startsWith("# ")) {
       return (
-        <h1 key={index} className="text-3xl font-bold text-white">
+        <h1 key={index} className="text-3xl font-bold text-slate-900 dark:text-white">
           {text.slice(2)}
         </h1>
       )
@@ -77,7 +77,7 @@ function PositionDetail() {
     // H2
     if (text.startsWith("## ")) {
       return (
-        <h2 key={index} className="text-2xl font-semibold text-slate-200">
+        <h2 key={index} className="text-2xl font-semibold text-slate-900 dark:text-slate-200">
           {text.slice(3)}
         </h2>
       )
@@ -86,7 +86,7 @@ function PositionDetail() {
     // H3
     if (text.startsWith("### ")) {
       return (
-        <h3 key={index} className="text-xl font-semibold text-slate-300">
+        <h3 key={index} className="text-xl font-semibold text-slate-800 dark:text-slate-300">
           {text.slice(4)}
         </h3>
       )
@@ -96,12 +96,12 @@ function PositionDetail() {
     const parts = text.split(/(\*\*[^*]+\*\*)/g)
 
     return (
-      <p key={index} className="text-slate-300 leading-relaxed">
+      <p key={index} className="text-slate-600 dark:text-slate-300 leading-relaxed">
         {parts.map((part, i) => {
           // ✅ Manual bold
           if (part.startsWith("**") && part.endsWith("**")) {
             return (
-              <strong key={i} className="font-bold text-white">
+              <strong key={i} className="font-bold text-slate-900 dark:text-white">
                 {part.slice(2, -2)}
               </strong>
             )
@@ -114,26 +114,26 @@ function PositionDetail() {
   }
 
   return (
-    <section className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 py-24 px-6 md:px-12 lg:px-24">
+    <section className="min-h-screen bg-[#eef2f7] dark:bg-slate-950 py-24 px-6 md:px-12 lg:px-24">
       <motion.div
-        initial={{ opacity: 0, y: 60 }}
+        initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-4xl mx-auto bg-slate-800 rounded-lg shadow-lg border border-slate-700 overflow-hidden"
+        transition={{ duration: 0.45 }}
+        className="max-w-4xl mx-auto bg-white dark:bg-slate-950 rounded-2xl border border-slate-200/90 dark:border-white/10 overflow-hidden shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]"
       >
         {/* Content */}
         <div className="p-8 md:p-12 space-y-6 min-w-0 max-w-full overflow-hidden break-words">
-          <h1 className="text-4xl md:text-5xl font-bold text-white">
+          <h1 className="text-3xl md:text-4xl font-semibold text-slate-900 dark:text-white">
             {position.title}
           </h1>
 
-          <p className="text-lg text-slate-300 leading-relaxed">
+          <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
             {position.description}
           </p>
 
           {position.detail && (
-            <div className="border-t border-slate-700 pt-6 space-y-3">
-              <h3 className="text-xl font-semibold text-slate-200">
+            <div className="border-t border-slate-200 dark:border-slate-700 pt-6 space-y-3">
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-200">
                 Position Details
               </h3>
 
@@ -145,7 +145,7 @@ function PositionDetail() {
                     key={key}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-400 underline hover:text-blue-300"
+                    className="text-blue-600 dark:text-blue-400 underline hover:text-blue-700 dark:hover:text-blue-300"
                   >
                     {text}
                   </a>
@@ -168,7 +168,7 @@ function PositionDetail() {
             </div>
           )}
 
-          <div className="mt-8 pt-8 border-t border-slate-700">
+          <div className="mt-8 pt-8 border-t border-slate-200 dark:border-slate-700">
             <button
               onClick={() => window.history.back()}
               className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-medium"

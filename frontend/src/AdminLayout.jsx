@@ -56,7 +56,7 @@ function AdminLayout() {
                 Dashboard
               </p>
               <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white truncate">
-                Avere Admin
+                Bislator Admin
               </h1>
             </div>
           </div>

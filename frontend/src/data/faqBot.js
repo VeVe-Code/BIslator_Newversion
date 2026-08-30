@@ -4,15 +4,15 @@ export const FAQ_ITEMS = [
   {
     id: 'about',
     keywords: [
-      'about avere', 'about the company', 'about company', 'who are you',
-      'what is avere', 'founded', 'history', 'our story', 'based in',
+      'about bislator', 'about avere', 'about the company', 'about company', 'who are you',
+      'what is bislator', 'what is avere', 'founded', 'history', 'our story', 'based in',
       'bangkok', 'thailand', 'ကုမ္ပဏီ',
     ],
     // weak keywords only count if no stronger topic wins
-    weakKeywords: ['about', 'company', 'avere'],
-    question: 'About Avere',
+    weakKeywords: ['about', 'company', 'bislator', 'avere'],
+    question: 'About Bislator',
     answer:
-      'Happy to share. We’re Avere Co., Ltd. — a small IT team in Bangkok, started in 2016. We focus on practical cloud and IT work that helps businesses move forward steadily, without overpromising. If you’d like, I can also walk you through what we offer.',
+      'Happy to share. We’re Bislator Co., Ltd. — a small IT team in Bangkok, started in 2016. We focus on practical cloud and IT work that helps businesses move forward steadily, without overpromising. If you’d like, I can also walk you through what we offer.',
   },
   {
     id: 'services',
@@ -68,9 +68,9 @@ export const FAQ_ITEMS = [
     id: 'clients',
     keywords: ['client', 'clients', 'customer', 'customers', 'partner', 'who do you work', 'references'],
     weakKeywords: [],
-    question: 'Selected clients',
+    question: 'Who we work with',
     answer:
-      'We’ve been trusted by organizations such as hospitals, financial teams, and tech partners — for example Krungthai Computer Services, Siriraj Hospital, Srisawad, and others. Every project is different; we’re happy to discuss what fits your situation.',
+      'We work with organizations across healthcare, finance, and technology. Client details stay private — if you’d like to talk about whether we’re a fit, we’re happy to discuss that directly.',
   },
   {
     id: 'contact',
@@ -81,7 +81,7 @@ export const FAQ_ITEMS = [
     weakKeywords: [],
     question: 'Contact us',
     answer:
-      'Sure. The easiest way is the Contact page on this site, or email info@avere.example.com. If you’d rather speak with someone now, tap “Talk to a human” and our team will reply in live chat as soon as we can.',
+      'Sure. The easiest way is the Contact page on this site, or email info@bislator.it.com. If you’d rather speak with someone now, tap “Talk to a human” and our team will reply in live chat as soon as we can.',
   },
   {
     id: 'jobs',
@@ -93,11 +93,19 @@ export const FAQ_ITEMS = [
   },
   {
     id: 'events',
-    keywords: ['event', 'events', 'news', 'upcoming event'],
+    keywords: ['event', 'events', 'upcoming event'],
     weakKeywords: [],
     question: 'Events',
     answer:
       'You can find our events on the Events page in the menu. That’s the best place for dates and details.',
+  },
+  {
+    id: 'news',
+    keywords: ['news', 'headline', 'press', 'announcement'],
+    weakKeywords: [],
+    question: 'News',
+    answer:
+      'Latest company news is on the News page in the menu. You’re welcome to browse there anytime.',
   },
   {
     id: 'knowledge',
@@ -110,7 +118,7 @@ export const FAQ_ITEMS = [
 ]
 
 export const QUICK_PROMPTS = [
-  'Tell me about Avere',
+  'Tell me about Bislator',
   'What services do you offer?',
   'Do you work with AWS?',
   'How can I contact you?',
@@ -125,8 +133,8 @@ const TOPIC_PRIORITY = [
   'contact',
   'jobs',
   'events',
+  'news',
   'knowledge',
-  'clients',
   'about',
 ]
 
@@ -196,7 +204,7 @@ export function isGreeting(rawText) {
 }
 
 export const GREETING_REPLY =
-  'Hello — nice to meet you. How can I help today? Feel free to ask about Avere, our services, or how to get in touch. If you’d rather talk to a person, just say so.'
+  'Hello — nice to meet you. How can I help today? Feel free to ask about Bislator, our services, or how to get in touch. If you’d rather talk to a person, just say so.'
 
 export function relatedPath(id) {
   if (id === 'services' || id === 'cloud' || id === 'software' || id === 'database' || id === 'licensing') {
@@ -206,6 +214,7 @@ export function relatedPath(id) {
   if (id === 'contact') return '/contactus'
   if (id === 'jobs') return '/position'
   if (id === 'events') return '/events'
+  if (id === 'news') return '/news'
   if (id === 'knowledge') return '/knowledge'
   return null
 }

@@ -32,7 +32,7 @@ function Product() {
     const run = async () => {
       try {
         const res = await axios.get('/api/publiccategory')
-        const cats = res.data || []
+        const cats = Array.isArray(res.data) ? res.data : (res.data?.data || [])
         const found = cats.find((c) => c._id === categoryId)
         setCategoryTitle(found ? found.title : 'All')
       } catch {
@@ -49,7 +49,7 @@ function Product() {
   const img = (p) => assetUrl(p)
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-10 min-h-screen bg-white dark:bg-slate-950">
+    <div className="max-w-7xl mx-auto px-6 py-10 min-h-screen bg-[#eef2f7] dark:bg-slate-950">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl md:text-3xl font-semibold text-slate-900 dark:text-slate-100">
           Products {categoryTitle !== 'All' ? `• ${categoryTitle}` : ''}

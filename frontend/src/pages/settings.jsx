@@ -94,8 +94,8 @@ function Settings() {
     'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/25 focus:border-blue-400'
 
   return (
-    <section className="min-h-screen bg-[#f4f6f9] dark:bg-slate-950 py-12 sm:py-16 px-4">
-      <SEO title={`${t('settings.title')} - Avere`} description={t('settings.subtitle')} />
+    <section className="min-h-screen bg-[#eef2f7] dark:bg-slate-950 py-12 sm:py-16 px-4">
+      <SEO title={`${t('settings.title')} - Bislator`} description={t('settings.subtitle')} />
 
       <div className="max-w-2xl mx-auto space-y-6">
         <div>
@@ -111,7 +111,7 @@ function Settings() {
         </div>
 
         {/* Appearance */}
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-[0_12px_32px_-24px_rgba(15,23,42,0.3)]">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80">
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               {t('settings.appearance')}
@@ -143,7 +143,7 @@ function Settings() {
         </div>
 
         {/* Language */}
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-[0_12px_32px_-24px_rgba(15,23,42,0.3)]">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
               <Languages size={18} />
@@ -197,7 +197,7 @@ function Settings() {
         </div>
 
         {/* Quick links */}
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-[0_12px_32px_-24px_rgba(15,23,42,0.3)]">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
           {user ? (
             <>
               <Link
@@ -255,7 +255,7 @@ function Settings() {
 
         {/* Change password — logged in only */}
         {user && (
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-[0_12px_32px_-24px_rgba(15,23,42,0.3)]">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900">
                 <KeyRound size={18} />

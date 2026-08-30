@@ -6,41 +6,78 @@ import { Link } from 'react-router-dom'
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import SEO from "../components/SEO";
 import assetUrl from '../helper/assetUrl'
+import { formatCatalogDate } from '../helper/displayDate.js'
 import { ArrowUpRight, Cloud, Shield, Wifi, Headphones, Newspaper } from 'lucide-react'
 
 function Home({title,description,link}) {
-  const images = [
-    "/myphoto10.jpg",
-    "/myphoto3.jpg",
-    "/myphoto4.jpg",
-    "/myphoto.jpg",
-    "/myphoto5.jpg",
-    "/myphoto6.jpg",
-    "/myphoto7.jpg",
-  ];
-  const SLIDE_MS = 7000;
+  const FALLBACK_IMAGES = ["/hero-fallback.png"];
+  const DEFAULT_SLIDE_SEC = 7;
 
+  const clampSlideSec = (value) => {
+    let n = Number(value)
+    if (!Number.isFinite(n)) return DEFAULT_SLIDE_SEC
+    let i = Math.round(n)
+    if (i < 5 || i > 10) return DEFAULT_SLIDE_SEC
+    return i
+  }
+
+  const [images, setImages] = useState(FALLBACK_IMAGES);
+  const [slideSeconds, setSlideSeconds] = useState([DEFAULT_SLIDE_SEC]);
   const [current, setCurrent] = useState(0);
   const [progressKey, setProgressKey] = useState(0);
   let [data, setData] = useState([])
+  let [newsItems, setNewsItems] = useState([])
   let [position, setPosition] = useState([])
   let [newsLoading, setNewsLoading] = useState(true)
+  let [newsSectionLoading, setNewsSectionLoading] = useState(true)
   let [positionLoading, setPositionLoading] = useState(true)
+
+  const slideMs =
+    (slideSeconds[current] ?? DEFAULT_SLIDE_SEC) * 1000
+
+  useEffect(() => {
+    let fetchSlides = async () => {
+      try {
+        let res = await axios.get('/api/publicheroslides')
+        let slides = Array.isArray(res.data?.data) ? res.data.data : []
+        let urls = slides
+          .map((s) => assetUrl(s.photo))
+          .filter(Boolean)
+        if (urls.length) {
+          setImages(urls)
+          setSlideSeconds(
+            slides
+              .filter((s) => assetUrl(s.photo))
+              .map((s) => clampSlideSec(s.durationSeconds))
+          )
+        }
+      } catch {
+        // keep fallback photos if API is empty / down
+      }
+    }
+    fetchSlides()
+  }, [])
 
   useEffect(() => {
     images.forEach((src) => {
       const img = new Image();
       img.src = src;
     });
-  }, []);
+  }, [images]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    if (!images.length) return
+    const timeout = setTimeout(() => {
       setCurrent((prev) => (prev + 1) % images.length);
       setProgressKey((k) => k + 1);
-    }, SLIDE_MS);
-    return () => clearInterval(interval);
-  }, [images.length]);
+    }, slideMs);
+    return () => clearTimeout(timeout);
+  }, [images.length, current, slideMs]);
+
+  useEffect(() => {
+    setCurrent(0);
+    setProgressKey((k) => k + 1);
+  }, [images]);
 
   const goToSlide = (i) => {
     setCurrent(i);
@@ -63,6 +100,19 @@ function Home({title,description,link}) {
       }
     }
 
+    let resNews = async() =>{
+      try {
+        setNewsSectionLoading(true)
+        let res = await axios.get('/api/publicnews')
+        setNewsItems(res.data.data || [])
+      } catch (err) {
+        console.error(err)
+        setNewsItems([])
+      } finally {
+        setNewsSectionLoading(false)
+      }
+    }
+
     let resPoistion = async() =>{
       try {
         setPositionLoading(true)
@@ -78,21 +128,21 @@ function Home({title,description,link}) {
 
     resPoistion()
     resdata()
+    resNews()
 
   },[])
 
   return (
 <>
    <div
-      className="relative w-full h-[78vh] md:h-[92vh] lg:min-h-[100svh] overflow-hidden"
+      className="relative w-full mt-[0.5cm] h-[78vh] md:h-[92vh] lg:min-h-[100svh] overflow-hidden"
     >
    <SEO 
-  title="Avere | IT & Network Solutions Thailand"
-  description="Avere provides professional IT systems integration, network infrastructure, and security solutions across Thailand."
-  href="https://www.avere.example.com/"
+  title="Bislator | IT & Network Solutions Thailand"
+  description="Bislator provides professional IT systems integration, network infrastructure, and security solutions across Thailand."
+  href="https://bislator.it.com/"
 />
 
-      {/* Crossfade + Ken Burns — slight blur softens text baked into photos */}
       <div className="absolute inset-0 overflow-hidden">
         {images.map((src, i) => (
           <motion.img
@@ -103,86 +153,74 @@ function Home({title,description,link}) {
             initial={false}
             animate={
               i === current
-                ? { opacity: 1, scale: [1.04, 1.12] }
-                : { opacity: 0, scale: 1.06 }
+                ? { opacity: 1, scale: [1.02, 1.08] }
+                : { opacity: 0, scale: 1.04 }
             }
             transition={
               i === current
                 ? {
-                    opacity: { duration: 1.35, ease: [0.22, 1, 0.36, 1] },
-                    scale: { duration: SLIDE_MS / 1000, ease: 'linear' },
+                    opacity: { duration: 1.2, ease: [0.22, 1, 0.36, 1] },
+                    scale: { duration: slideMs / 1000, ease: 'linear' },
                   }
-                : { opacity: { duration: 1.35, ease: [0.22, 1, 0.36, 1] } }
+                : { opacity: { duration: 1.2, ease: [0.22, 1, 0.36, 1] } }
             }
-            className="absolute inset-0 w-full h-full object-cover object-center will-change-transform
-              brightness-[0.88]"
+            className="absolute inset-0 w-full h-full object-cover object-center will-change-transform"
           />
         ))}
       </div>
 
-      {/* Soft wash — keep photo visible */}
-      <div className="absolute inset-0 bg-slate-950/22" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,rgba(2,6,23,0.28)_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/45 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/45 to-slate-950/20" />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
 
-      <div className="relative z-10 flex h-full flex-col items-center justify-center px-5 sm:px-8 text-center">
+      <div className="relative z-10 flex h-full flex-col justify-center px-5 sm:px-10 lg:px-16 pt-8 sm:pt-12">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-xl px-6 py-7 sm:px-9 sm:py-8
-            rounded-2xl
-            bg-white/[0.03] backdrop-blur-[2px]
-            ring-1 ring-white/10
-            shadow-[0_4px_24px_-8px_rgba(0,0,0,0.2)]"
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-xl text-left border-l-2 border-blue-400/80 pl-5 sm:pl-7"
         >
-          <p className="text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-blue-300">
-            IT Solutions Thailand
+          <p className="text-sm font-medium tracking-wide text-blue-300">
+            IT &amp; Cloud Solutions · Bangkok
           </p>
-
-          <h1 className="mt-3 sm:mt-4 text-white text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-none">
-            Avere
+          <h1 className="mt-3 text-white text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight
+            drop-shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+            Bislator
           </h1>
-
-          <p className="mt-4 sm:mt-5 mx-auto max-w-md text-sm sm:text-base md:text-lg text-white/90 leading-relaxed">
-            Where business needs become solutions.
+          <p className="mt-4 max-w-lg text-sm sm:text-base text-white/80 leading-relaxed">
+            Outsourcing and IT services designed to help clients run reliable systems and reduce cost.
           </p>
-
-          <div className="mt-7 sm:mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               to="/service"
-              className="group inline-flex items-center gap-2 rounded-xl
-                bg-white text-slate-900 px-5 sm:px-6 py-3
-                text-sm sm:text-[15px] font-semibold
-                shadow-[0_12px_40px_-10px_rgba(0,0,0,0.5)]
-                transition hover:bg-blue-50 hover:scale-[1.02] active:scale-[0.98]"
+              className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl
+                bg-white px-5 py-2.5 text-sm font-bold text-slate-900
+                shadow-[0_10px_28px_-8px_rgba(37,99,235,0.55)]
+                transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98]"
             >
-              Explore services
-              <ArrowUpRight
-                size={16}
-                className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
+              <span className="absolute inset-0 bg-gradient-to-r from-blue-600 to-cyan-400 opacity-0
+                group-hover:opacity-100 transition-opacity duration-300" />
+              <span className="relative inline-flex items-center gap-2 group-hover:text-white">
+                Explore services
+                <ArrowUpRight size={16} />
+              </span>
             </Link>
             <Link
               to="/contactus"
-              className="inline-flex items-center rounded-xl
-                px-5 sm:px-6 py-3 text-sm sm:text-[15px] font-semibold text-white
-                ring-1 ring-white/45 bg-white/5
-                hover:bg-white/12 transition"
+              className="inline-flex items-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white
+                ring-1 ring-white/45 hover:bg-white/10 transition"
             >
               Contact us
             </Link>
           </div>
         </motion.div>
 
-        {/* Loop progress + dots */}
         <div className="absolute bottom-7 sm:bottom-9 left-0 right-0 flex flex-col items-center gap-3 px-6">
           <div className="h-[2px] w-40 sm:w-52 overflow-hidden rounded-full bg-white/20">
             <motion.div
               key={progressKey}
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: SLIDE_MS / 1000, ease: 'linear' }}
+              transition={{ duration: slideMs / 1000, ease: 'linear' }}
               className="h-full origin-left bg-gradient-to-r from-blue-400 to-cyan-300"
             />
           </div>
@@ -205,31 +243,60 @@ function Home({title,description,link}) {
       </div>
     </div>
     
-  <section className="relative overflow-hidden px-6 sm:px-12 lg:px-28 xl:px-40 py-16 sm:py-20 lg:py-24 bg-gray-50 dark:bg-slate-950">
+  <section className="relative overflow-hidden px-6 sm:px-12 lg:px-28 xl:px-40 pt-4 pb-6 sm:pt-5 sm:pb-7 lg:pt-6 lg:pb-8 bg-[#eef2f7] dark:bg-slate-950">
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0
-        bg-[radial-gradient(ellipse_at_10%_0%,rgba(37,99,235,0.1),transparent_45%),radial-gradient(ellipse_at_90%_40%,rgba(14,165,233,0.08),transparent_40%)]
-        dark:bg-[radial-gradient(ellipse_at_10%_0%,rgba(37,99,235,0.2),transparent_45%),radial-gradient(ellipse_at_90%_40%,rgba(56,189,248,0.1),transparent_40%)]"
+        bg-[radial-gradient(ellipse_at_8%_0%,rgba(37,99,235,0.06),transparent_40%),radial-gradient(ellipse_at_92%_8%,rgba(99,102,241,0.06),transparent_36%)]
+        dark:bg-none"
     />
 
-    <div className="relative max-w-[1400px] mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-10 sm:mb-14 max-w-2xl"
-      >
-        <p className="text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-blue-600 dark:text-blue-400 mb-3">
-          What we deliver
-        </p>
-        <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-slate-900 dark:text-white">
-          Solutions &amp; Services
-        </h2>
-        <p className="mt-3 text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-relaxed">
-          End-to-end IT capabilities — systems, security, networking, and managed services — built for clarity and reliability.
-        </p>
-      </motion.div>
+    <div className="relative max-w-[1320px] mx-auto">
+      <div className="mb-4 lg:mb-5 grid grid-cols-1 lg:grid-cols-2 lg:items-center gap-5 lg:gap-8">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col justify-center min-w-0"
+        >
+          <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
+            What we offer
+          </p>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            Solutions &amp; services
+          </h2>
+          <p className="mt-3.5 sm:mt-4 text-base sm:text-lg text-slate-500 dark:text-slate-400 leading-relaxed max-w-md lg:max-w-[28rem]">
+            End-to-end IT capabilities — systems, security, networking, and managed services — built for clarity and reliability.
+          </p>
+        </motion.div>
+
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0, scale: 0.98, y: 8 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="relative flex items-center justify-center lg:justify-end w-full min-w-0"
+        >
+          <img
+            src="/solutions-hub.png?v=43"
+            alt=""
+            width={666}
+            height={375}
+            className="block dark:hidden w-full max-w-[500px] sm:max-w-[560px] lg:max-w-full xl:max-w-[640px] h-auto object-contain object-center lg:object-right select-none pointer-events-none"
+            draggable={false}
+          />
+          <img
+            src="/solutions-hub-dark.png?v=14"
+            alt=""
+            width={1016}
+            height={496}
+            className="hidden dark:block w-full max-w-[500px] sm:max-w-[560px] lg:max-w-full xl:max-w-[640px] h-auto object-contain object-center lg:object-right select-none pointer-events-none"
+            draggable={false}
+          />
+        </motion.div>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
         {[
@@ -240,80 +307,86 @@ function Home({title,description,link}) {
             delay: 0.08,
             tags: ['Enterprise Cloud', 'Desktop', 'Backup'],
             desc: 'Professional solutions for Enterprise Cloud, Desktop Management, Collaboration, and Backup — delivering reliable results for clients and their customers.',
+            accent: {
+              iconBg: 'bg-blue-50 text-blue-600 ring-blue-100/80 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/20',
+              title: 'text-blue-700 dark:text-blue-300',
+            },
           },
           {
             to: '/security',
             icon: Shield,
             title: 'Security',
-            delay: 0.16,
+            delay: 0.14,
             tags: ['APT Defense', 'PAM', 'WAF'],
             desc: 'Protect against Advanced Persistent Threats, Privileged Account risk, and web attacks with solutions that keep operations uninterrupted.',
+            accent: {
+              iconBg: 'bg-indigo-50 text-indigo-600 ring-indigo-100/80 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-400/20',
+              title: 'text-indigo-700 dark:text-violet-300',
+            },
           },
           {
             to: '/network',
             icon: Wifi,
             title: 'Network',
-            delay: 0.24,
+            delay: 0.2,
             tags: ['Access Point', 'Switch', 'Gateway'],
             desc: 'Innovative network products — Access Points, Switches, Controllers, and Secure Web Gateway — to optimize your infrastructure.',
+            accent: {
+              iconBg: 'bg-cyan-50 text-cyan-700 ring-cyan-100/80 dark:bg-cyan-500/15 dark:text-cyan-300 dark:ring-cyan-400/20',
+              title: 'text-cyan-800 dark:text-cyan-300',
+            },
           },
           {
             to: '/service',
             icon: Headphones,
             title: 'Service',
-            delay: 0.32,
+            delay: 0.26,
             tags: ['Support', 'Managed IT'],
             desc: 'A wide range of IT services tailored to your requirements — from day-to-day support to longer-term operational needs.',
+            accent: {
+              iconBg: 'bg-violet-50 text-violet-600 ring-violet-100/80 dark:bg-fuchsia-500/15 dark:text-fuchsia-300 dark:ring-fuchsia-400/20',
+              title: 'text-violet-700 dark:text-fuchsia-300',
+            },
           },
         ].map((item) => {
           const Icon = item.icon
           return (
             <Link key={item.to} to={item.to} className="group block h-full">
               <motion.div
-                initial={{ opacity: 0, y: 36 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: item.delay, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="relative h-full overflow-hidden rounded-2xl p-6 sm:p-7
-                  bg-white/90 dark:bg-slate-900/80
-                  backdrop-blur-sm
-                  border border-slate-200/80 dark:border-white/10
-                  shadow-[0_12px_40px_-24px_rgba(15,23,42,0.35)]
-                  transition-all duration-300
-                  hover:-translate-y-1
-                  hover:border-blue-300/70 dark:hover:border-blue-400/35
-                  hover:shadow-[0_24px_50px_-28px_rgba(37,99,235,0.45)]"
+                viewport={{ once: true }}
+                transition={{ delay: item.delay, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="relative h-full overflow-hidden rounded-2xl p-5 sm:p-6
+                  bg-white dark:bg-slate-950
+                  border border-slate-200/90 dark:border-white/10
+                  shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]
+                  transition-colors hover:border-blue-200 dark:hover:border-blue-400/30"
               >
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full
-                    bg-blue-500/10 dark:bg-blue-400/10 blur-2xl
-                    opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                />
+                <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl" aria-hidden>
+                  <div className="absolute -top-10 left-1/4 h-20 w-28 rounded-full bg-blue-400/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute -bottom-8 right-1/4 h-16 w-24 rounded-full bg-cyan-300/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                </div>
 
-                <div className="relative flex items-start justify-between gap-4">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl
-                    bg-blue-50 text-blue-600
-                    dark:bg-blue-500/15 dark:text-blue-300
-                    ring-1 ring-blue-100 dark:ring-blue-400/20
-                    transition-transform duration-300 group-hover:scale-105">
-                    <Icon size={22} strokeWidth={1.75} />
-                  </span>
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full
-                    text-slate-400 dark:text-slate-500
-                    bg-slate-100/80 dark:bg-white/5
-                    transition-all duration-300
-                    group-hover:bg-blue-600 group-hover:text-white
-                    group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                    <ArrowUpRight size={18} />
+                <div className="relative flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className={`inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl ring-1
+                      ${item.accent.iconBg}`}>
+                      <Icon size={20} strokeWidth={1.75} />
+                    </span>
+                    <h3 className={`text-base sm:text-lg font-bold tracking-tight ${item.accent.title}`}>
+                      {item.title}
+                    </h3>
+                  </div>
+                  <span className="inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl
+                    bg-blue-50 text-blue-600 ring-1 ring-blue-100
+                    dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/20
+                    transition group-hover:bg-blue-600 group-hover:text-white group-hover:ring-blue-600">
+                    <ArrowUpRight size={16} />
                   </span>
                 </div>
 
-                <h3 className="relative mt-5 text-xl sm:text-2xl font-bold tracking-tight
-                  text-slate-900 dark:text-white">
-                  {item.title}
-                </h3>
-                <p className="relative mt-2.5 text-sm sm:text-[15px] leading-relaxed
-                  text-slate-500 dark:text-slate-400">
+                <p className="relative mt-3.5 sm:mt-4 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
                   {item.desc}
                 </p>
 
@@ -321,10 +394,9 @@ function Home({title,description,link}) {
                   {item.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-lg px-2.5 py-1 text-[11px] sm:text-xs font-medium
-                        text-slate-600 dark:text-slate-300
-                        bg-slate-100 dark:bg-white/5
-                        ring-1 ring-slate-200/80 dark:ring-white/10"
+                      className="rounded-xl px-3 py-1 text-[11px] sm:text-xs font-medium
+                        bg-slate-50 text-slate-600 ring-1 ring-slate-200/90
+                        dark:bg-white/5 dark:text-slate-300 dark:ring-white/10"
                     >
                       {tag}
                     </span>
@@ -340,14 +412,8 @@ function Home({title,description,link}) {
 
 
 <UpcomingEvents></UpcomingEvents>
-<section className="relative overflow-hidden bg-gray-50 dark:bg-slate-950 px-6 sm:px-12 lg:px-28 xl:px-40 py-16 sm:py-20">
-  <div
-    aria-hidden
-    className="pointer-events-none absolute inset-0
-      bg-[radial-gradient(ellipse_at_15%_20%,rgba(37,99,235,0.08),transparent_45%)]
-      dark:bg-[radial-gradient(ellipse_at_15%_20%,rgba(37,99,235,0.16),transparent_45%)]"
-  />
 
+<section className="relative overflow-hidden bg-[#eef2f7] dark:bg-slate-950 px-6 sm:px-12 lg:px-28 xl:px-40 py-16 sm:py-20">
   <div className="relative max-w-[1400px] mx-auto">
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -357,20 +423,20 @@ function Home({title,description,link}) {
       className="mb-10 sm:mb-12 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"
     >
       <div className="max-w-xl">
-        <p className="text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-blue-600 dark:text-blue-400 mb-3">
-          Latest insights
+        <p className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-2">
+          Company news
         </p>
-        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
-          News Update
+        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          News
         </h2>
         <p className="mt-2 text-sm sm:text-base text-slate-500 dark:text-slate-400">
-          Product notes, industry updates, and stories from the Avere team.
+          Announcements, press notes, and updates from Bislator.
         </p>
       </div>
 
-      {!newsLoading && Array.isArray(data) && data.length > 0 && (
+      {!newsSectionLoading && Array.isArray(newsItems) && newsItems.length > 0 && (
         <Link
-          to="/knowledge"
+          to="/news"
           className="group inline-flex items-center gap-2 self-start sm:self-auto
             text-sm font-semibold text-slate-700 dark:text-slate-200
             hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -385,51 +451,43 @@ function Home({title,description,link}) {
       )}
     </motion.div>
 
-    {newsLoading && (
+    {newsSectionLoading && (
       <div className="flex justify-center py-16">
         <div className="w-9 h-9 border-[3px] border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     )}
 
-    {!newsLoading && (!Array.isArray(data) || data.length === 0) && (
+    {!newsSectionLoading && (!Array.isArray(newsItems) || newsItems.length === 0) && (
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: false }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="relative overflow-hidden rounded-[1.75rem] px-7 py-10 sm:px-10 sm:py-12
-          bg-white dark:bg-slate-900
-          ring-1 ring-slate-200/80 dark:ring-white/10
-          shadow-[0_24px_50px_-30px_rgba(15,23,42,0.4)]"
+        className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-white/10
+          bg-white dark:bg-slate-950 px-6 py-10
+          shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]"
       >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full
-            bg-blue-500/15 blur-3xl"
-        />
-        <div className="relative flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
-          <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl
-            bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300
-            ring-1 ring-blue-100 dark:ring-blue-400/20">
-            <Newspaper size={26} strokeWidth={1.6} />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
+          <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
+            bg-blue-50 text-blue-600 ring-1 ring-blue-100
+            dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/20">
+            <Newspaper size={22} strokeWidth={1.6} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-blue-600 dark:text-blue-400">
-              Newsroom
-            </p>
-            <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Fresh stories are being prepared
+            <h3 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+              News will appear here
             </h3>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-lg">
-              Product notes and industry updates will appear here as soon as they publish.
+              Company announcements will be listed as soon as they are published.
             </p>
           </div>
           <Link
-            to="/knowledge"
-            className="inline-flex items-center justify-center gap-2 self-start sm:self-auto
-              rounded-xl bg-slate-900 dark:bg-white px-5 py-2.5 text-sm font-semibold
+            to="/news"
+            className="group relative inline-flex items-center justify-center gap-2 self-start sm:self-auto overflow-hidden
+              rounded-xl bg-slate-900 dark:bg-white px-5 py-2.5 text-sm font-bold
               text-white dark:text-slate-900
-              transition hover:scale-[1.02] active:scale-[0.98]"
+              shadow-[0_10px_28px_-8px_rgba(37,99,235,0.55)]
+              transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98]"
           >
             Visit news
             <ArrowUpRight size={16} />
@@ -438,12 +496,12 @@ function Home({title,description,link}) {
       </motion.div>
     )}
 
-    {!newsLoading && Array.isArray(data) && data.length > 0 && (
+    {!newsSectionLoading && Array.isArray(newsItems) && newsItems.length > 0 && (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-        {data.slice(0, 4).map((item, index) => (
+        {newsItems.slice(0, 4).map((item, index) => (
           <Link
             key={item._id || item.id}
-            to={`/knowledge/${item.id || item._id}`}
+            to={`/news/${item.id || item._id}`}
             className="group block h-full"
           >
             <motion.article
@@ -457,13 +515,10 @@ function Home({title,description,link}) {
               }}
               className="relative h-full overflow-hidden rounded-2xl p-4 sm:p-5
                 flex gap-4
-                bg-white/90 dark:bg-slate-900/80
-                border border-slate-200/80 dark:border-white/10
-                shadow-[0_12px_40px_-28px_rgba(15,23,42,0.35)]
-                transition-all duration-300
-                hover:-translate-y-1
-                hover:border-blue-300/70 dark:hover:border-blue-400/35
-                hover:shadow-[0_22px_48px_-28px_rgba(37,99,235,0.4)]"
+                bg-white dark:bg-slate-950
+                border border-slate-200/90 dark:border-white/10
+                shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]
+                transition-colors hover:border-blue-200 dark:hover:border-blue-400/30"
             >
               <div className="relative shrink-0 overflow-hidden rounded-xl
                 w-28 h-24 sm:w-32 sm:h-28
@@ -489,8 +544,167 @@ function Home({title,description,link}) {
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="text-xs text-slate-400 dark:text-slate-500">
-                    {item.date}
+                  <span className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">
+                    {formatCatalogDate(item)}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-sm font-medium
+                    text-slate-600 dark:text-slate-300
+                    group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    Read more
+                    <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+              </div>
+            </motion.article>
+          </Link>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<section className="relative overflow-hidden bg-[#eef2f7] dark:bg-slate-950 px-6 sm:px-12 lg:px-28 xl:px-40 py-16 sm:py-20">
+  <div
+    aria-hidden
+    className="pointer-events-none absolute inset-0
+      bg-[radial-gradient(ellipse_at_15%_20%,rgba(37,99,235,0.08),transparent_45%)]
+      dark:bg-[radial-gradient(ellipse_at_15%_20%,rgba(37,99,235,0.16),transparent_45%)]"
+  />
+
+  <div className="relative max-w-[1400px] mx-auto">
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: false }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      className="mb-10 sm:mb-12 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"
+    >
+      <div className="max-w-xl">
+        <p className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-2">
+          Latest insights
+        </p>
+        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          Knowledge Update
+        </h2>
+        <p className="mt-2 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+          Product notes, industry updates, and stories from the Bislator team.
+        </p>
+      </div>
+
+      {!newsLoading && Array.isArray(data) && data.length > 0 && (
+        <Link
+          to="/knowledge"
+          className="group inline-flex items-center gap-2 self-start sm:self-auto
+            text-sm font-semibold text-slate-700 dark:text-slate-200
+            hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          See all knowledge
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full
+            bg-slate-900 text-white dark:bg-white dark:text-slate-900
+            transition-transform group-hover:translate-x-0.5">
+            <ArrowUpRight size={16} />
+          </span>
+        </Link>
+      )}
+    </motion.div>
+
+    {newsLoading && (
+      <div className="flex justify-center py-16">
+        <div className="w-9 h-9 border-[3px] border-blue-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    )}
+
+    {!newsLoading && (!Array.isArray(data) || data.length === 0) && (
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-2xl border border-slate-200/90 dark:border-white/10
+          bg-white dark:bg-slate-950 px-6 py-10
+          shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]"
+      >
+        <div className="relative flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
+          <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl
+            bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300
+            ring-1 ring-blue-100 dark:ring-blue-400/20">
+            <Newspaper size={26} strokeWidth={1.6} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
+              Knowledge
+            </p>
+            <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Fresh stories are being prepared
+            </h3>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-lg">
+              Product notes and industry updates will appear here as soon as they publish.
+            </p>
+          </div>
+          <Link
+            to="/knowledge"
+            className="inline-flex items-center justify-center gap-2 self-start sm:self-auto
+              rounded-xl bg-slate-900 dark:bg-white px-5 py-2.5 text-sm font-semibold
+              text-white dark:text-slate-900
+              transition hover:scale-[1.02] active:scale-[0.98]"
+          >
+            Visit knowledge
+            <ArrowUpRight size={16} />
+          </Link>
+        </div>
+      </motion.div>
+    )}
+
+    {!newsLoading && Array.isArray(data) && data.length > 0 && (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        {data.slice(0, 4).map((item, index) => (
+          <Link
+            key={item._id || item.id}
+            to={`/knowledge/${item.id || item._id}`}
+            className="group block h-full"
+          >
+            <motion.article
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false }}
+              transition={{
+                duration: 0.5,
+                ease: [0.22, 1, 0.36, 1],
+                delay: index * 0.08,
+              }}
+              className="relative h-full overflow-hidden rounded-2xl p-4 sm:p-5
+                flex gap-4
+                bg-white dark:bg-slate-950
+                border border-slate-200/90 dark:border-white/10
+                shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]
+                transition-colors hover:border-blue-200 dark:hover:border-blue-400/30"
+            >
+              <div className="relative shrink-0 overflow-hidden rounded-xl
+                w-28 h-24 sm:w-32 sm:h-28
+                ring-1 ring-black/5 dark:ring-white/10 bg-slate-100 dark:bg-slate-800">
+                <img
+                  src={assetUrl(item.photo)}
+                  alt={item.title}
+                  className="h-full w-full object-cover transition-transform duration-500
+                    group-hover:scale-105"
+                />
+              </div>
+
+              <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+                <div>
+                  <h3 className="font-semibold text-slate-900 dark:text-white leading-snug
+                    line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-300
+                    transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 line-clamp-2">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <span className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">
+                    {formatCatalogDate(item)}
                   </span>
                   <span className="inline-flex items-center gap-1 text-sm font-medium
                     text-slate-600 dark:text-slate-300
@@ -509,7 +723,7 @@ function Home({title,description,link}) {
 </section>
 
 
-<section className="relative py-16 sm:py-20 overflow-hidden bg-slate-100 dark:bg-slate-950">
+<section className="relative py-16 sm:py-20 overflow-hidden bg-[#eef2f7] dark:bg-slate-950">
   <div
     aria-hidden
     className="pointer-events-none absolute inset-0 opacity-70 dark:opacity-100
@@ -519,81 +733,26 @@ function Home({title,description,link}) {
 
   <div className="relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-stretch">
 
-    {/* Left visual */}
+    {/* Left visual — show full banner (no crop); text is baked into the image */}
     <motion.div
       initial={{ opacity: 0, x: -36 }}
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: false, amount: 0.3 }}
       transition={{ duration: 0.7, ease: 'easeOut' }}
-      className="group relative w-full min-h-[380px] sm:min-h-[420px] rounded-[28px] overflow-hidden
-        ring-1 ring-black/5 dark:ring-white/10 shadow-[0_24px_60px_-28px_rgba(15,23,42,0.45)]"
+      className="group relative w-full self-center rounded-2xl overflow-hidden
+        border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
     >
-      <motion.img
-        src="/myphoto12.jpg"
-        alt="Join with us"
-        className="absolute inset-0 w-full h-full object-cover"
-        initial={{ scale: 1.06 }}
-        whileInView={{ scale: 1 }}
-        viewport={{ once: false }}
-        transition={{ duration: 1.2, ease: 'easeOut' }}
-        whileHover={{ scale: 1.04 }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-slate-950/20" />
-      <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/20 via-transparent to-cyan-400/10 mix-blend-soft-light" />
-
-      <div className="relative z-10 h-full flex flex-col justify-end p-7 sm:p-9 text-white">
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
+      <Link to="/position" className="block" aria-label="View open positions">
+        <motion.img
+          src="/careers-join.png"
+          alt="Join Bislator — we are looking for talented people"
+          className="block w-full h-auto transition duration-500 group-hover:scale-[1.01]"
+          initial={{ opacity: 0.92 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: false }}
-          transition={{ delay: 0.15, duration: 0.5 }}
-          className="text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-200/90 mb-2"
-        >
-          Careers
-        </motion.p>
-        <motion.h2
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }}
-          transition={{ delay: 0.22, duration: 0.55 }}
-          className="text-3xl sm:text-4xl font-bold tracking-tight"
-        >
-          Join with Us
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-          className="mt-2 text-sm sm:text-base text-white/75 max-w-sm"
-        >
-          Become part of our team — build systems that matter.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }}
-          transition={{ delay: 0.38, duration: 0.5 }}
-        >
-          <Link
-            to="/position"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white text-slate-900 px-5 py-2.5
-              text-sm font-semibold shadow-lg shadow-black/20
-              transition hover:bg-blue-50 hover:scale-[1.02] active:scale-[0.98]"
-          >
-            View Open Positions
-            <motion.span
-              aria-hidden
-              className="inline-block"
-              animate={{ x: [0, 3, 0] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              →
-            </motion.span>
-          </Link>
-        </motion.div>
-      </div>
+          transition={{ duration: 0.7, ease: 'easeOut' }}
+        />
+      </Link>
     </motion.div>
 
     {/* Right list */}
@@ -605,14 +764,14 @@ function Home({title,description,link}) {
       className="flex flex-col h-full"
     >
       <div className="mb-6 sm:mb-8">
-        <p className="text-xs font-semibold tracking-[0.18em] uppercase text-blue-700 dark:text-blue-400 mb-2">
+        <p className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-2">
           Open roles
         </p>
-        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
           We are Hiring
         </h2>
         <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-md">
-          Explore current openings and grow with Avere.
+          Explore current openings and grow with Bislator.
         </p>
       </div>
 
@@ -630,15 +789,13 @@ function Home({title,description,link}) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: false }}
                 transition={{ delay: index * 0.08, duration: 0.45, ease: 'easeOut' }}
-                whileHover={{ y: -3 }}
               >
                 <Link
                   to={`/position/${item._id || item.id}`}
-                  className="block h-full rounded-2xl border border-slate-200/90 dark:border-slate-800
-                    bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm p-4 sm:p-5
-                    shadow-[0_10px_30px_-24px_rgba(15,23,42,0.4)]
-                    transition hover:border-blue-300 dark:hover:border-blue-500/40
-                    hover:shadow-[0_16px_40px_-24px_rgba(37,99,235,0.35)]"
+                  className="block h-full rounded-2xl border border-slate-200/90 dark:border-white/10
+                    bg-white dark:bg-slate-950 p-4 sm:p-5
+                    shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]
+                    transition-colors hover:border-blue-200 dark:hover:border-blue-400/30"
                 >
                   <h3 className="font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">
                     {item.title}
@@ -660,8 +817,9 @@ function Home({title,description,link}) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false }}
             transition={{ duration: 0.5 }}
-            className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700
-              bg-white/70 dark:bg-slate-900/50 px-6 py-10 text-center"
+            className="rounded-2xl border border-slate-200/90 dark:border-white/10
+              bg-white dark:bg-slate-950 px-6 py-10 text-center
+              shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]"
           >
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full
               bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-lg">
@@ -675,9 +833,9 @@ function Home({title,description,link}) {
             </p>
             <Link
               to="/position"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-slate-900 dark:bg-slate-100
-                text-white dark:text-slate-900 px-5 py-2.5 text-sm font-semibold
-                hover:opacity-90 transition"
+              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600
+                text-white px-5 py-2.5 text-sm font-semibold
+                hover:bg-blue-700 transition"
             >
               Browse careers
               <span aria-hidden>→</span>
@@ -714,7 +872,7 @@ function Home({title,description,link}) {
 </section>
 
 {/* OUR STORY SECTION */}
-<section className="relative bg-white dark:bg-slate-950 py-20 sm:py-28 overflow-hidden">
+<section className="relative bg-[#eef2f7] dark:bg-slate-950 py-20 sm:py-28 overflow-hidden">
   {/* Quiet atmosphere only — no crossing lines */}
   <div
     aria-hidden
@@ -736,8 +894,8 @@ function Home({title,description,link}) {
       <div className="lg:col-span-6">
         <div className="flex flex-col gap-5 sm:gap-6">
           {[
-            { src: 'about1.png', alt: 'Office', delay: 0 },
-            { src: '/about2.png', alt: 'Team', delay: 0.18 },
+            { src: '/about1.png', alt: 'Bislator office reception', delay: 0 },
+            { src: '/about2.png', alt: 'Bislator team outing', delay: 0.18 },
           ].map((img) => (
             <motion.div
               key={img.src}
@@ -745,10 +903,8 @@ function Home({title,description,link}) {
               whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: false, amount: 0.35 }}
               transition={{ duration: 0.75, delay: img.delay, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -6 }}
-              className="group relative w-full h-56 sm:h-64 rounded-[28px] sm:rounded-[40px] overflow-hidden
-                shadow-[0_20px_48px_-28px_rgba(15,23,42,0.45)]
-                will-change-transform"
+              className="group relative w-full h-56 sm:h-64 rounded-xl overflow-hidden
+                border border-slate-200 dark:border-slate-800"
             >
               <motion.img
                 src={img.src}
@@ -773,16 +929,16 @@ function Home({title,description,link}) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false }}
             transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
-            className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-600 dark:text-blue-400 mb-3"
+            className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-3"
           >
-            About Avere
+            About Bislator
           </motion.p>
           <motion.h2
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false }}
             transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white"
+            className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white"
           >
             Our Story
           </motion.h2>
@@ -791,7 +947,7 @@ function Home({title,description,link}) {
             whileInView={{ scaleX: 1, opacity: 1 }}
             viewport={{ once: false }}
             transition={{ duration: 0.55, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-4 h-0.5 w-14 origin-left rounded-full bg-blue-600 dark:bg-blue-400"
+            className="mt-4 h-px w-12 origin-left bg-stone-900 dark:bg-stone-200"
           />
         </div>
 
@@ -802,9 +958,9 @@ function Home({title,description,link}) {
           transition={{ duration: 0.55, delay: 0.28, ease: 'easeOut' }}
           className="text-slate-600 dark:text-slate-400 leading-relaxed text-[15px] sm:text-base max-w-xl"
         >
-          Founded on February 29, 2016, Avere Co., Ltd. is a Bangkok-based technology company providing
+          Founded on February 29, 2016, Bislator Co., Ltd. is a Bangkok-based technology company providing
           professional IT services and cloud solutions to help organizations accelerate their digital
-          transformation. With a team of skilled engineers and developers, Avere offers end-to-end services
+          transformation. With a team of skilled engineers and developers, Bislator offers end-to-end services
           ranging from software development and cloud infrastructure management to DevOps automation
           and IT outsourcing. We are committed to delivering high-quality solutions with agility, flexibility, and
           continuous innovation.
@@ -834,8 +990,7 @@ function Home({title,description,link}) {
               </motion.span>
             </span>
             <span className="relative inline-flex flex-col pb-1.5">
-              <span className="text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase
-                text-slate-900 dark:text-slate-100
+              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100
                 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
                 Read more
               </span>

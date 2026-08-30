@@ -7,12 +7,7 @@ import SEO from '../components/SEO'
 import ListPagination from '../components/ListPagination'
 import assetUrl from '../helper/assetUrl'
 import { normalizeLinks } from '../helper/paginationLinks'
-
-function previewText(text, max = 20) {
-  let t = (text || '').trim()
-  if (t.length <= max) return t
-  return t.slice(0, max) + '...'
-}
+import { catalogDateValue, formatCatalogDate } from '../helper/displayDate.js'
 
 function Knowledge() {
   let [data, setData] = useState([])
@@ -43,14 +38,12 @@ function Knowledge() {
   }, [search, page])
 
   return (
-    <section className="min-h-screen relative overflow-hidden bg-white dark:bg-slate-950">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#eff6ff_0%,_#f8fafc_45%,_#f1f5f9_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#0f172a_0%,_#020617_45%,_#020617_100%)]" />
-      <div className="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-[0.15] bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-size-[48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-
+    <section className="min-h-screen relative overflow-hidden bg-[#eef2f7] dark:bg-slate-950">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#e4ecf6_0%,_#eef2f7_45%,_#e8eef5_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#0f172a_0%,_#020617_45%,_#020617_100%)]" />
       <div className="relative z-10 py-14 sm:py-16 px-4 sm:px-6 md:px-10 lg:px-24">
         <SEO
-          title="News - Avere"
-          description="Latest news and articles from Avere"
+          title="Knowledge - Bislator"
+          description="Latest knowledge articles from Bislator"
         />
 
         <div className="max-w-5xl mx-auto">
@@ -60,11 +53,11 @@ function Knowledge() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
             >
-              <p className="text-xs font-semibold tracking-[0.18em] uppercase text-blue-700 dark:text-blue-400 mb-2">
+              <p className="text-sm font-medium text-blue-600 dark:text-blue-400 mb-2">
                 Updates
               </p>
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-                News
+                Knowledge
               </h1>
               <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-md">
                 Stories, product notes, and company updates.
@@ -77,12 +70,12 @@ function Knowledge() {
               transition={{ duration: 0.45, delay: 0.08 }}
               className="w-full sm:w-72"
             >
-              <label className="flex items-center gap-2 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur px-3.5 py-2.5 shadow-sm focus-within:border-blue-300 focus-within:ring-2 focus-within:ring-blue-500/15">
+              <label className="flex items-center gap-2 rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-950 px-3.5 py-2.5 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.35)] focus-within:border-blue-400 dark:focus-within:border-blue-400">
                 <Search className="w-4 h-4 text-slate-400 shrink-0" />
                 <input
                   type="text"
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search news..."
+                  placeholder="Search knowledge..."
                   className="w-full outline-none bg-transparent text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400"
                 />
               </label>
@@ -112,12 +105,12 @@ function Knowledge() {
                 >
                   <Link
                     to={`/knowledge/${d._id}`}
-                    className="group flex gap-3.5 sm:gap-5 md:gap-7 rounded-2xl border border-slate-200/90 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm p-3 sm:p-4 md:p-6 transition duration-300 hover:border-blue-200 dark:hover:border-blue-500/40 hover:bg-white dark:hover:bg-slate-900 hover:shadow-[0_12px_40px_-20px_rgba(37,99,235,0.35)]"
+                    className="group flex gap-3.5 sm:gap-5 md:gap-7 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-slate-950 p-3 sm:p-4 md:p-5 shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)] transition-colors hover:border-blue-200 dark:hover:border-blue-400/30"
                   >
-                    <div className="shrink-0 w-24 h-24 sm:w-32 sm:h-32 md:w-44 md:h-40 overflow-hidden rounded-xl md:rounded-2xl bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200/80 dark:ring-slate-700">
+                    <div className="shrink-0 w-40 h-40 sm:w-56 sm:h-52 md:w-72 md:h-60 overflow-hidden rounded-xl md:rounded-2xl bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200/80 dark:ring-slate-700">
                       <img
                         src={assetUrl(d.photo)}
-                        alt={d.title || 'news'}
+                        alt={d.title || 'knowledge'}
                         className="w-full h-full object-cover transition duration-500 group-hover:scale-[1.04]"
                       />
                     </div>
@@ -127,16 +120,16 @@ function Knowledge() {
                         <h2 className="text-[15px] sm:text-lg md:text-2xl font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
                           {d.title}
                         </h2>
-                        {d.createdAt && (
+                        {catalogDateValue(d) && (
                           <time className="shrink-0 text-[11px] sm:text-xs md:text-sm text-slate-400 dark:text-slate-500 tabular-nums pt-1">
-                            {new Date(d.createdAt).toLocaleDateString()}
+                            {formatCatalogDate(d)}
                           </time>
                         )}
                       </div>
 
-                      <div className="mt-2 md:mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                        <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 break-all">
-                          {previewText(d.description, 20)}
+                      <div className="mt-2 md:mt-3 space-y-1.5">
+                        <p className="text-sm md:text-base text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3">
+                          {d.description}
                         </p>
                         <span className="inline-flex items-center gap-1 text-sm md:text-base font-medium text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300">
                           Detail

@@ -54,18 +54,6 @@ const strengths = [
 
 const clouds = ['AWS', 'Azure', 'GCP', 'Huawei Cloud']
 
-const clients = [
-  'Krungthai Computer Services',
-  'Kluaynamthai Hospital',
-  'Srisawad Corporation',
-  'Siriraj Hospital',
-  'Kasikorn Carabao',
-  'Zenith Comp',
-  'Premium Gold Yaowarat',
-  'Mercifully',
-  'Tungthanasin (Easy Money)',
-]
-
 const facts = [
   { label: 'Founded', value: '2016' },
   { label: 'Based in', value: 'Bangkok' },
@@ -75,28 +63,27 @@ const facts = [
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-[#070b14] text-white">
+    <div className="min-h-screen bg-[#eef2f7] text-slate-900 dark:bg-slate-950 dark:text-white">
       <SEO
-        title="About Us - Avere"
-        description="Avere Co., Ltd. — Bangkok-based IT services and cloud solutions since 2016."
+        title="About Us - Bislator"
+        description="Bislator Co., Ltd. — Bangkok-based IT services and cloud solutions since 2016."
       />
 
       {/* Full-bleed photo hero */}
-      <section className="relative min-h-[88vh] flex items-end">
+      <section className="relative min-h-[56vh] sm:min-h-[62vh] flex items-end text-white">
         <img
           src="/about1.png"
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070b14] via-[#070b14]/75 to-[#070b14]/35" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070b14]/80 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20" />
 
-        <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 pb-16 sm:pb-20 pt-32">
+        <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 pb-12 sm:pb-16 pt-28">
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease }}
-            className="text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-blue-300 mb-4"
+            className="text-sm font-medium text-blue-200 mb-3"
           >
             About the company
           </motion.p>
@@ -104,15 +91,15 @@ export default function About() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.05, ease }}
-            className="text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-tight max-w-2xl"
+            className="font-semibold tracking-tight text-5xl sm:text-6xl lg:text-7xl max-w-2xl"
           >
-            Avere
+            Bislator
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.12, ease }}
-            className="mt-5 max-w-xl text-base sm:text-lg text-slate-300 leading-relaxed"
+            className="mt-4 max-w-xl text-base sm:text-lg text-slate-200 leading-relaxed"
           >
             Reliable IT services and cloud solutions for organizations accelerating digital transformation.
           </motion.p>
@@ -124,14 +111,14 @@ export default function About() {
           >
             <Link
               to="/contactus"
-              className="inline-flex items-center gap-2 rounded-full bg-white text-slate-900 px-6 py-2.5 text-sm font-semibold hover:bg-blue-50 transition"
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 text-white px-5 py-2.5 text-sm font-semibold hover:bg-blue-700 transition"
             >
               Talk to us
               <ArrowRight size={16} />
             </Link>
             <a
               href="#story"
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-2.5 text-sm font-semibold text-white hover:bg-white/10 transition"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/20 transition"
             >
               Read our story
             </a>
@@ -140,7 +127,7 @@ export default function About() {
       </section>
 
       {/* Facts strip */}
-      <section className="border-y border-white/10 bg-[#0a101c]">
+      <section className="border-y border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           {facts.map((f, i) => (
             <motion.div
@@ -150,8 +137,8 @@ export default function About() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.06, duration: 0.4, ease }}
             >
-              <p className="text-[11px] tracking-[0.2em] uppercase text-slate-500 mb-1">{f.label}</p>
-              <p className="text-xl sm:text-2xl font-semibold text-white">{f.value}</p>
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">{f.label}</p>
+              <p className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white">{f.value}</p>
             </motion.div>
           ))}
         </div>
@@ -166,15 +153,15 @@ export default function About() {
             whileInView="show"
             viewport={{ once: true, margin: '-60px' }}
           >
-            <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-400 mb-3">
+            <p className="text-sm font-medium text-blue-700 dark:text-blue-400 mb-2">
               Our story
             </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-6 text-white">
+            <h2 className="font-semibold tracking-tight text-3xl sm:text-5xl tracking-tight mb-6 text-slate-900 dark:text-white">
               From Bangkok to enterprise-ready delivery
             </h2>
-            <div className="space-y-4 text-slate-400 text-[15px] sm:text-base leading-relaxed">
+            <div className="space-y-4 text-slate-600 dark:text-slate-400 text-[15px] sm:text-base leading-relaxed">
               <p>
-                Founded on February 29, 2016, Avere Co., Ltd. is a Bangkok-based technology company
+                Founded on February 29, 2016, Bislator Co., Ltd. is a Bangkok-based technology company
                 providing professional IT services and cloud solutions that help organizations
                 accelerate digital transformation.
               </p>
@@ -195,18 +182,18 @@ export default function About() {
           >
             <img
               src="/about2.png"
-              alt="Avere"
-              className="w-full rounded-sm object-cover aspect-[5/6] sm:aspect-[4/5]"
+              alt="Bislator"
+              className="w-full rounded-xl object-cover aspect-[5/6] sm:aspect-[4/5] border border-slate-200 dark:border-slate-800"
             />
             <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 bg-gradient-to-t from-black/80 to-transparent">
-              <p className="text-sm text-slate-200">Avere Co., Ltd. · Bangkok, Thailand</p>
+              <p className="text-sm text-slate-200">Bislator Co., Ltd. · Bangkok, Thailand</p>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Business target */}
-      <section className="px-5 sm:px-8 lg:px-12 py-16 sm:py-20 bg-[#0a101c] border-y border-white/10">
+      <section className="px-5 sm:px-8 lg:px-12 py-16 sm:py-20 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
         <motion.div
           className="max-w-3xl mx-auto"
           variants={reveal}
@@ -214,11 +201,11 @@ export default function About() {
           whileInView="show"
           viewport={{ once: true }}
         >
-          <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-400 mb-3">
+          <p className="text-sm font-medium text-blue-700 dark:text-blue-400 mb-2">
             Purpose
           </p>
-          <h2 className="text-3xl font-semibold tracking-tight mb-5">Business target</h2>
-          <p className="text-slate-400 text-base sm:text-lg leading-relaxed">
+          <h2 className="font-semibold tracking-tight text-3xl sm:text-4xl mb-5 text-slate-900 dark:text-white">Business target</h2>
+          <p className="text-slate-600 dark:text-slate-400 text-base sm:text-lg leading-relaxed">
             Deliver reliable, innovative IT solutions that improve efficiency, security, and digital
             performance — through high-quality system integration across hardware, software,
             networking, and security.
@@ -236,15 +223,15 @@ export default function About() {
             whileInView="show"
             viewport={{ once: true }}
           >
-            <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-400 mb-3">
+            <p className="text-sm font-medium text-blue-700 dark:text-blue-400 mb-2">
               Capabilities
             </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
+            <h2 className="font-semibold tracking-tight text-3xl sm:text-5xl text-slate-900 dark:text-white">
               What we deliver
             </h2>
           </motion.div>
 
-          <div className="divide-y divide-white/10 border-y border-white/10">
+          <div className="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
             {services.map((s, i) => (
               <motion.div
                 key={s.num}
@@ -254,13 +241,13 @@ export default function About() {
                 transition={{ delay: i * 0.04, duration: 0.45, ease }}
                 className="group grid grid-cols-[auto_1fr] sm:grid-cols-[4.5rem_1fr_1.4fr] gap-4 sm:gap-8 py-7 sm:py-8 items-start"
               >
-                <span className="text-sm font-medium text-blue-400/80 tabular-nums pt-1">
+                <span className="text-sm font-medium text-blue-700 dark:text-blue-400 tabular-nums pt-1">
                   {s.num}
                 </span>
-                <h3 className="text-lg sm:text-xl font-semibold text-white group-hover:text-blue-300 transition-colors">
+                <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">
                   {s.title}
                 </h3>
-                <p className="col-span-2 sm:col-span-1 text-sm sm:text-[15px] text-slate-400 leading-relaxed">
+                <p className="col-span-2 sm:col-span-1 text-sm sm:text-[15px] text-slate-600 dark:text-slate-400 leading-relaxed">
                   {s.desc}
                 </p>
               </motion.div>
@@ -270,7 +257,7 @@ export default function About() {
       </section>
 
       {/* Cloud + vision split */}
-      <section className="px-5 sm:px-8 lg:px-12 py-16 sm:py-24 bg-[#0a101c] border-y border-white/10">
+      <section className="px-5 sm:px-8 lg:px-12 py-16 sm:py-24 bg-white dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16">
           <motion.div
             variants={reveal}
@@ -278,13 +265,13 @@ export default function About() {
             whileInView="show"
             viewport={{ once: true }}
           >
-            <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-400 mb-3">
+            <p className="text-sm font-medium text-blue-700 dark:text-blue-400 mb-2">
               Platforms
             </p>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4">
+            <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl mb-4 text-slate-900 dark:text-white">
               Cloud expertise
             </h2>
-            <p className="text-slate-400 text-sm sm:text-base leading-relaxed mb-6">
+            <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed mb-6">
               Experience across AWS, Microsoft Azure, Google Cloud, and Huawei Cloud — with
               certifications including AWS Solutions Architect, Azure Administrator Associate, and
               Google Cloud Engineer.
@@ -293,7 +280,7 @@ export default function About() {
               {clouds.map((c) => (
                 <span
                   key={c}
-                  className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-medium text-slate-200"
+                  className="rounded-md border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800"
                 >
                   {c}
                 </span>
@@ -306,15 +293,15 @@ export default function About() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
-            className="md:border-l md:border-white/10 md:pl-16"
+            className="md:border-l md:border-slate-200 dark:md:border-slate-800 md:pl-16"
           >
-            <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-400 mb-3">
+            <p className="text-sm font-medium text-blue-700 dark:text-blue-400 mb-2">
               Vision
             </p>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-4">
+            <h2 className="font-semibold tracking-tight text-2xl sm:text-3xl mb-4 text-slate-900 dark:text-white">
               Where we’re headed
             </h2>
-            <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
+            <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed">
               Empower businesses with reliable, scalable, and secure cloud technology — driving
               innovation and operational excellence.
             </p>
@@ -332,10 +319,10 @@ export default function About() {
             whileInView="show"
             viewport={{ once: true }}
           >
-            <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-400 mb-3">
-              Why Avere
+            <p className="text-sm font-medium text-blue-700 dark:text-blue-400 mb-2">
+              Why Bislator
             </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">Key strengths</h2>
+            <h2 className="font-semibold tracking-tight text-3xl sm:text-5xl text-slate-900 dark:text-white">Key strengths</h2>
           </motion.div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
@@ -348,44 +335,11 @@ export default function About() {
                 transition={{ delay: i * 0.05, duration: 0.4, ease }}
               >
                 <div className="mb-3 h-px w-8 bg-blue-500" />
-                <h3 className="text-lg font-semibold text-white mb-2">{s.title}</h3>
-                <p className="text-sm text-slate-400 leading-relaxed">{s.text}</p>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">{s.title}</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{s.text}</p>
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Clients */}
-      <section className="px-5 sm:px-8 lg:px-12 py-16 sm:py-20 bg-[#0a101c] border-y border-white/10">
-        <div className="max-w-6xl mx-auto">
-          <motion.div
-            className="mb-10"
-            variants={reveal}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true }}
-          >
-            <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-blue-400 mb-3">
-              Partnerships
-            </p>
-            <h2 className="text-3xl font-semibold tracking-tight">Selected clients</h2>
-          </motion.div>
-
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-0">
-            {clients.map((name, i) => (
-              <motion.li
-                key={name}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.03, duration: 0.35 }}
-                className="border-t border-white/10 py-4 text-sm sm:text-[15px] text-slate-300"
-              >
-                {name}
-              </motion.li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -399,18 +353,18 @@ export default function About() {
           transition={{ duration: 0.5, ease }}
         >
           <div>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight max-w-md">
+            <h2 className="font-semibold tracking-tight text-3xl sm:text-5xl tracking-tight max-w-md text-slate-900 dark:text-white">
               Let’s build your next system together.
             </h2>
-            <p className="mt-3 text-slate-400 max-w-md text-sm sm:text-base">
+            <p className="mt-3 text-slate-600 dark:text-slate-400 max-w-md text-sm sm:text-base">
               Share your infrastructure or software goals — we’ll respond with a clear next step.
             </p>
           </div>
           <Link
             to="/contactus"
-            className="inline-flex items-center gap-2 self-start rounded-full bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 text-sm font-semibold transition"
+            className="inline-flex items-center gap-2 self-start rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold transition"
           >
-            Contact Avere
+            Contact Bislator
             <ArrowRight size={16} />
           </Link>
         </motion.div>

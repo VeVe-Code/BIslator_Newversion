@@ -29,7 +29,7 @@ function ServiceDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-[#eef2f7] dark:bg-slate-950">
         <div className="w-9 h-9 border-[3px] border-blue-500 border-t-transparent rounded-full animate-spin" />
       </div>
     )
@@ -37,22 +37,22 @@ function ServiceDetail() {
 
   if (!data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-[#eef2f7] dark:bg-slate-950">
         <p className="text-slate-500 dark:text-slate-400 text-sm">Not found</p>
       </div>
     )
   }
 
   return (
-    <section className="min-h-screen bg-gray-50 dark:bg-slate-950 py-24 px-6 md:px-12 lg:px-24">
+    <section className="min-h-screen bg-[#eef2f7] dark:bg-slate-950 py-24 px-6 md:px-12 lg:px-24">
       <motion.div
         initial={{ opacity: 0, y: 60 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="max-w-6xl w-full mx-auto bg-white dark:bg-slate-900 rounded-3xl shadow-xl overflow-hidden border border-transparent dark:border-slate-800"
+        className="max-w-6xl w-full mx-auto bg-white dark:bg-slate-950 rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/10 shadow-[0_18px_50px_-28px_rgba(15,23,42,0.35)]"
       >
         {/* Image */}
-        <div className="h-[320px] md:h-[420px] overflow-hidden">
+        <div className="pt-[2cm] px-[2cm] h-[calc(320px+2cm)] md:h-[calc(420px+2cm)] overflow-hidden">
           <img
             src={assetUrl(data.photo)}
             alt={data.name}
@@ -62,14 +62,16 @@ function ServiceDetail() {
 
         {/* Content */}
         <div className="p-8 md:p-12 space-y-6 min-w-0 max-w-full overflow-hidden break-words">
-          <div className="flex flex-wrap items-start justify-between gap-4 min-w-0">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-slate-100 break-all min-w-0 flex-1">
-            {data.name || data.title}
-          </h1>
-          <SaveButton type="security" id={id} />
+          <div className="space-y-3 min-w-0">
+            <div className="flex justify-end">
+              <SaveButton type="security" id={id} />
+            </div>
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-slate-100 break-words min-w-0">
+              {data.name || data.title}
+            </h1>
           </div>
 
-          <p className="text-lg text-gray-600 dark:text-slate-400 leading-relaxed break-all">
+          <p className="text-lg text-gray-600 dark:text-slate-400 leading-relaxed break-words">
             {data.description}
           </p>
 

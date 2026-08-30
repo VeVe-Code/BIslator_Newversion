@@ -60,8 +60,8 @@ function Profile() {
   let initial = (user.name?.trim()?.[0] || 'U').toUpperCase()
 
   return (
-    <section className="min-h-screen bg-[#f4f6f9] dark:bg-slate-950 py-12 sm:py-16 px-4">
-      <SEO title={`${t('profile.title')} - Avere`} description={t('profile.subtitle')} />
+    <section className="min-h-screen bg-[#eef2f7] dark:bg-slate-950 py-12 sm:py-16 px-4">
+      <SEO title={`${t('profile.title')} - Bislator`} description={t('profile.subtitle')} />
 
       <div className="max-w-xl mx-auto">
         <div className="mb-6">
@@ -76,7 +76,7 @@ function Profile() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_16px_40px_-28px_rgba(15,23,42,0.35)] overflow-hidden">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
           <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-lg font-semibold text-white">
               {initial}
